@@ -292,3 +292,11 @@ git config https.proxy http://127.0.0.1:7890
 git config --unset http.proxy
 git config --unset https.proxy
 ```
+
+## 访问统计与意见反馈
+
+在 `assets/js/config.js` 中填写：
+- `goatcounter`：在 goatcounter.com 注册后得到的站点代码，可在其后台查看总访问量、每日访问量与来源页面。
+- `web3formsKey`：在 web3forms.com 用邮箱获取 Access Key，用户在"意见反馈"页提交的内容会发到该邮箱。
+- `contactEmail`：可选，备用联系邮箱。
+留空则对应功能关闭。

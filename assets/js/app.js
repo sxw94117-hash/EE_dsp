@@ -306,6 +306,7 @@
     quiz: "题库",
     mistakes: "错题本",
     exercises: "计算题",
+    feedback: "意见反馈",
   };
 
   function updateChrome(route) {
@@ -357,7 +358,8 @@
       if (route.parts[1] === "play") view = viewQuizPlay();
       else if (route.parts[1] === "result") view = viewQuizResult();
       else view = viewQuizHome();
-    } else if (key === "exercises") view = viewExercises(route.query);
+    } else if (key === "feedback") view = viewFeedback();
+    else if (key === "exercises") view = viewExercises(route.query);
     else if (key === "mistakes") view = viewMistakes();
     else view = viewNotFound();
 
@@ -1038,6 +1040,66 @@
             toast(b.dataset.mark === "ok" ? "已记录：掌握" : "已记录：稍后再练");
           })
         );
+      },
+    };
+  }
+
+  /* ========================================================================
+     意见反馈（Web3Forms → 邮箱）
+     ======================================================================== */
+
+  function viewFeedback() {
+    const cfg = window.SITE_CONFIG || {};
+    const ready = !!cfg.web3formsKey;
+    const mail = cfg.contactEmail ? `<p class="page-sub">也可以直接发邮件到 <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a>。</p>` : "";
+    const html = `
+      <section class="page-head"><div>
+        <span class="eyebrow">FEEDBACK</span>
+        <h1 class="page-title">意见反馈</h1>
+        <p class="page-sub">发现笔记或习题有错、想要新内容、或有使用上的建议，都可以写在这里。匿名即可。</p>${mail}
+      </div></section>
+      <div class="card" style="padding:18px;max-width:640px">
+        ${ready ? "" : '<p class="ex-trap">反馈功能尚未配置，暂时无法提交。</p>'}
+        <label>类型<br><select id="fb-type"><option>内容错误</option><option>想要新内容/习题</option><option>功能建议</option><option>其他</option></select></label>
+        <p><label>内容（必填）<br><textarea id="fb-msg" rows="6" maxlength="2000" style="width:100%" placeholder="请尽量写清楚是哪一篇笔记/哪道题"></textarea></label></p>
+        <p><label>联系方式（选填，方便回复你）<br><input id="fb-contact" maxlength="100" style="width:100%"></label></p>
+        <button class="chip active" id="fb-send" type="button" ${ready ? "" : "disabled"}>提交反馈</button>
+        <span id="fb-status" class="ex-trap" style="margin-left:10px"></span>
+      </div>`;
+    return {
+      title: "意见反馈",
+      html,
+      init() {
+        const btn = $("#fb-send"), st = $("#fb-status");
+        btn.addEventListener("click", async () => {
+          const msg = $("#fb-msg").value.trim();
+          if (msg.length < 5) { st.textContent = "请至少写几个字再提交"; return; }
+          const last = Number(load("spx.fbTime", 0));
+          if (Date.now() - last < 30000) { st.textContent = "提交太频繁，请稍后再试"; return; }
+          btn.disabled = true; st.textContent = "提交中…";
+          try {
+            const r = await fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                access_key: cfg.web3formsKey,
+                subject: `DSP学习台反馈：${$("#fb-type").value}`,
+                message: msg,
+                contact: $("#fb-contact").value.trim() || "未填写",
+                page: document.referrer || location.href,
+                ua: navigator.userAgent,
+              }),
+            });
+            const j = await r.json();
+            if (!j.success) throw new Error(j.message);
+            save("spx.fbTime", Date.now());
+            $("#fb-msg").value = "";
+            st.textContent = "已收到，谢谢你的反馈！";
+          } catch (e) {
+            st.textContent = "提交失败，请稍后重试" + (cfg.contactEmail ? "，或直接发邮件" : "");
+          }
+          btn.disabled = false;
+        });
       },
     };
   }
