@@ -1,11 +1,11 @@
 /* Public feedback board. Supabase credentials here are browser publishable credentials. */
 let feedbackClient;
 
-async function mountFeedbackBoard(root, exercise) {
+async function mountFeedbackBoard(root) {
   root.innerHTML = `
     <header class="page-head"><div>
       <h1 class="page-title">反馈讨论区</h1>
-      <p class="page-sub">分享复习建议，也可以给你希望优先改进的反馈点赞。</p>
+      <p class="page-sub">反馈网站内容、使用问题或功能建议，也可以给你希望优先改进的建议点赞。</p>
     </div></header>
     <div class="card feedback-panel">
       <p data-status role="status"></p>
@@ -13,7 +13,6 @@ async function mountFeedbackBoard(root, exercise) {
         <button class="chip active" type="button" data-github>使用 GitHub 登录</button>
       </div>
       <form data-comment hidden>
-        <p data-exercise hidden></p>
         <label>公开昵称 <input name="nickname" required maxlength="20"></label>
         <label>反馈内容 <textarea name="body" required minlength="5" maxlength="1000" rows="4" placeholder="请勿填写个人联系方式"></textarea></label>
         <button class="chip active">发布反馈</button>
@@ -44,12 +43,6 @@ async function mountFeedbackBoard(root, exercise) {
   let user = null;
   let busy = false;
   let client;
-
-  if (exercise) {
-    const context = get("[data-exercise]");
-    context.hidden = false;
-    context.textContent = `关联题目：${exercise.id} · ${exercise.title}`;
-  }
 
   async function run(action, failure) {
     if (busy) return;
@@ -152,7 +145,6 @@ async function mountFeedbackBoard(root, exercise) {
   get("[data-github]").onclick = () => run(async () => {
     const redirect = new URL(location.pathname, location.origin);
     redirect.searchParams.set("feedback_login", "1");
-    if (exercise) redirect.searchParams.set("feedback_exercise", exercise.id);
     const { error } = await client.auth.signInWithOAuth({
       provider: "github",
       options: { redirectTo: redirect.href },
@@ -176,7 +168,7 @@ async function mountFeedbackBoard(root, exercise) {
         return;
       }
       const { error } = await client.from("feedback_comments").insert({
-        nickname, body, exercise_id: exercise?.id || null,
+        nickname, body,
       });
       if (error) throw error;
       comment.elements.body.value = "";

@@ -498,6 +498,11 @@ html[data-theme="dark"] .nav-link.active {
   margin-left: auto;
 }
 
+.topbar-feedback {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .icon-btn {
   display: inline-grid;
   place-items: center;
@@ -3982,7 +3987,7 @@ select.input-select:focus {
 .feedback-panel :is(input, textarea, select), .feedback-toolbar select {
   color: inherit; background: var(--bg); border: 1px solid currentColor; border-radius: 6px; padding: 6px 8px;
 }
-.feedback-panel [data-comment] label:has(textarea), .feedback-panel [data-exercise] { width: 100%; }
+.feedback-panel [data-comment] label:has(textarea) { width: 100%; }
 .feedback-toolbar:not([hidden]) { display: flex; gap: 12px; align-items: center; margin: 16px 0; }
 .feedback-item time, .feedback-item small { font-size: 0.85rem; }
 .feedback-item p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 12px; }

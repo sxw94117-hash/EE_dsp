@@ -297,7 +297,7 @@ git config --unset https.proxy
 
 在 [站点配置](assets/js/config.js) 中管理这些接入项，修改后需要重新发布。
 
-- **反馈讨论区**。访问者可以公开浏览、按点赞数或发布时间排序。登录用户可发帖、点赞或取消点赞。计算题的「反馈本题」会附带题号。
+- **反馈讨论区**。访问者可以公开浏览、按点赞数或发布时间排序。登录用户可发帖、点赞或取消点赞。从全站顶部的「反馈讨论区」进入。
 - **按页面看访问量**。使用已配置的 [GoatCounter 后台](https://notonlyee.goatcounter.com/)。页面访问量按会话和路径计算，跨页面的数字相加会重复计算访问者。
 - **每日访客和实时活跃人数**。在 GA4 创建网站数据流，将衡量 ID 填入 `ga4MeasurementId`，将媒体资源报告时区设置为中国标准时间（UTC+8）。发布后，在按日期显示的报告中查看「总用户数」，在「实时」报告中查看过去 5 分钟和 30 分钟的活跃用户。实时数值采用活动窗口统计，浏览器拦截统计脚本时可能低估。 [实时报告说明](https://support.google.com/analytics/answer/9271392) · [用户指标说明](https://support.google.com/analytics/answer/12253918)
 
@@ -306,7 +306,7 @@ git config --unset https.proxy
 1. 在站长的 Supabase 项目 SQL Editor 执行 [数据库脚本](supabase/feedback.sql)。公开视图只提供帖子、点赞数和当前账号的点赞状态；数据库对每个账号和帖子组合限制一条点赞。
 2. 在 GitHub Settings → Developer settings → OAuth Apps 创建 OAuth App。主页填 `https://sxw94117-hash.github.io/EE_dsp/`，Authorization callback URL 填 Supabase 显示的 `https://<project-ref>.supabase.co/auth/v1/callback`。在 Supabase 的 GitHub 登录提供商设置中填入 Client ID 和 Client Secret，并启用 GitHub。Client Secret 保存在 Supabase 后台。 [GitHub 登录接入](https://supabase.com/docs/guides/auth/social-sign-in/auth-github)
 3. 在 Supabase Auth URL Configuration 设置站点地址及允许的回调地址。正式站点可添加 `https://sxw94117-hash.github.io/EE_dsp/**`，覆盖返回讨论区时携带的查询参数。本地测试时另添加 `http://127.0.0.1:8000/**`。将 Project URL 和 Publishable Key 填入 `feedbackUrl` 和 `feedbackPublishableKey`。 [回调地址配置](https://supabase.com/docs/guides/auth/redirect-urls)
-4. 发布前用两个 GitHub 账号验证授权回跳、题号保留、公开浏览、发帖、跨设备点赞、取消点赞和排序。站长可在 Table Editor 的 `feedback_comments` 管理帖子，删除帖子时对应点赞会一并删除。
+4. 发布前用两个 GitHub 账号验证授权回跳、公开浏览、发帖、跨设备点赞、取消点赞和排序。站长可在 Table Editor 的 `feedback_comments` 管理帖子，删除帖子时对应点赞会一并删除。
 
 ## 期末计算题参考
 

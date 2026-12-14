@@ -358,7 +358,7 @@
       if (route.parts[1] === "play") view = viewQuizPlay();
       else if (route.parts[1] === "result") view = viewQuizResult();
       else view = viewQuizHome();
-    } else if (key === "feedback") view = viewFeedback(route.query);
+    } else if (key === "feedback") view = viewFeedback();
     else if (key === "exercises") view = viewExercises(route.query);
     else if (key === "mistakes") view = viewMistakes();
     else view = viewNotFound();
@@ -996,7 +996,6 @@
             <span class="ex-mark">${mark === "ok" ? "✓ 已掌握" : mark === "again" ? "⟲ 再练" : ""}</span>
           </div>
           <p class="ex-q">${MD.inline(e.question)}</p>
-          <a class="chip" href="#/feedback?exercise=${encodeURIComponent(e.id)}">反馈本题</a>
           <details class="ex-sol">
             <summary>查看分步解答</summary>
             <ol>${e.steps.map((t) => `<li>${MD.inline(t)}</li>`).join("")}</ol>
@@ -1049,13 +1048,12 @@
      公开反馈讨论区
      ======================================================================== */
 
-  function viewFeedback(query) {
-    const exercise = EXERCISES.find((item) => item.id === query.get("exercise"));
+  function viewFeedback() {
     return {
       title: "反馈讨论区",
       html: '<section id="feedback-board"></section>',
       init() {
-        mountFeedbackBoard($("#feedback-board"), exercise);
+        mountFeedbackBoard($("#feedback-board"));
       },
     };
   }
@@ -2110,9 +2108,7 @@
     bindGlobal();
     const callback = new URLSearchParams(location.search);
     if (callback.get("feedback_login") === "1") {
-      const exercise = callback.get("feedback_exercise");
-      const route = exercise ? `#/feedback?exercise=${encodeURIComponent(exercise)}` : "#/feedback";
-      history.replaceState(null, "", route);
+      history.replaceState(null, "", "#/feedback");
     }
     if (!location.hash) {
       try {
