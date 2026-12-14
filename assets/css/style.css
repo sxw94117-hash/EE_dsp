@@ -3975,3 +3975,14 @@ select.input-select:focus {
 .ex-btns{display:flex;gap:8px;margin-top:10px}
 .ex-tips{padding:14px 18px;margin-top:6px}
 .ex-tips ul{padding-left:1.2em;margin:10px 0 0}
+
+.feedback-panel, .feedback-item { padding: 18px; margin-bottom: 12px; }
+.feedback-panel form:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.feedback-panel label { display: grid; gap: 4px; }
+.feedback-panel :is(input, textarea, select), .feedback-toolbar select {
+  color: inherit; background: var(--bg); border: 1px solid currentColor; border-radius: 6px; padding: 6px 8px;
+}
+.feedback-panel [data-comment] label:has(textarea), .feedback-panel [data-exercise] { width: 100%; }
+.feedback-toolbar:not([hidden]) { display: flex; gap: 12px; align-items: center; margin: 16px 0; }
+.feedback-item time, .feedback-item small { font-size: 0.85rem; }
+.feedback-item p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 12px; }
